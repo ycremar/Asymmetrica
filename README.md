@@ -4,7 +4,7 @@
 
 **Asymmetric by design.**
 
-[Daily dashboard](dashboard/latest.md) · [Dashboard setup](dashboard/README.md)
+[Daily dashboard](dashboard/latest.md) · [Dashboard setup](dashboard/README.md) · [Research roadmap](docs/roadmap.md)
 
 An evidence-driven investment research laboratory spanning frontier technology, macroeconomic intelligence, probabilistic risk modeling and capital allocation.
 
