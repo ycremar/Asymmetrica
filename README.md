@@ -1,6 +1,10 @@
+![Asymmetrica](assets/logo.svg)
+
 # Asymmetrica
 
 **Asymmetric by design.**
+
+[Daily dashboard](dashboard/latest.md) · [Dashboard setup](dashboard/README.md)
 
 An evidence-driven investment research laboratory spanning frontier technology, macroeconomic intelligence, probabilistic risk modeling and capital allocation.
 
