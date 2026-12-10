@@ -1,4 +1,8 @@
+![Asymmetrica — Asymmetric by design](assets/logo.svg)
+
 # Asymmetrica
+
+[Daily dashboard](dashboard/latest.md) · [Dashboard workflow](dashboard/README.md) · [Research roadmap](docs/roadmap.md)
 
 **Asymmetric by design.**
 
