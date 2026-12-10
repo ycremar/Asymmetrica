@@ -8,6 +8,8 @@
 
 An evidence-driven investment research laboratory spanning frontier technology, macroeconomic intelligence, probabilistic risk modeling and capital allocation.
 
+[Research archive](research/archive/README.md)
+
 ## Research tracks
 
 - **AI Venture:** second-order opportunities in compute, physical validation, infrastructure, manufacturing and capacity bottlenecks.
