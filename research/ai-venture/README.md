@@ -1,0 +1,16 @@
+# AI Venture
+
+## Research thesis
+AI progress can shift scarcity from software to physical capacity:
+compute, memory, interconnect, power, cooling, manufacturing, robotics,
+physical experimentation and verification. Find second-order beneficiaries,
+then test whether scarcity translates into durable economics.
+
+## Evidence checklist
+- Technical breakthrough and primary evidence
+- Bottleneck mechanism, alternative technologies and substitution
+- Capacity lead times, utilization, pricing power, customer concentration
+- Company exposure, valuation, balance sheet, dilution and execution risk
+- Falsification criteria, catalysts, dated sources and thesis revisions
+
+A technological breakthrough alone is not an investment recommendation.
