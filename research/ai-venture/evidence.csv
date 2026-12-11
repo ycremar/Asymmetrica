@@ -1,0 +1,20 @@
+event_period,entity,metric,value,unit,evidence_stage,verification,source_url,caveat
+2026-09,AMKR,Arizona planned investment,12,USD billion,E4,unverified,,Prior report; planned capex not revenue
+2026-09,AKAM,Anthropic contract,11.6,USD billion,E4,unverified,,Seven years; capex required
+2026-09,JBL,FY27 AI revenue guidance,22.1,USD billion,forecast,unverified,,Not realized revenue
+2026-10,GFS,TSMC agreement,2,USD billion,E4,unverified,,Five years; ramp expected 2028
+2026-10,TER,Q3 revenue growth,70,percent,E5,unverified,,Total company
+2026-10,GLW,optical communications growth,44,percent,E5,unverified,,Segment sales
+2026-10,A3,North American robot orders growth,24.8,percent,E4,unverified,,Not exclusively AI
+2026-11,AAOI,minimum purchase commitment,2.2,USD billion,E4,unverified,,Terms require verification
+2026-11,AAOI,laser diode commitment,0.7,USD billion,E4,unverified,,2028–2029
+2026-11,NOVT,bookings growth,29,percent,E4,unverified,,Includes acquisition
+2026-11,NOVT,incremental design wins growth,63,percent,E3,unverified,,Not revenue
+2026-11,OUST,Q3 revenue,59,USD million,E5,unverified,,Acquisition mix
+2026-11,OUST,Q3 revenue growth,50,percent,E5,unverified,,Not organic growth
+2026-11,OUST,GAAP gross margin,43,percent,E5,unverified,,Monitor mix
+2026-11,OUST,sensor shipments,27000,units,E5,unverified,,Reported lower bound
+2026-11,Anthropic/CAT,power equipment capacity,1700,MW,E4,unverified,,Not operational capacity
+2026-11,NTT/BE,planned deployment,900,MW,E4,unverified,,Not operational capacity
+2026-10,BKR,AI power and cooling order capacity,1100,MW,E4,unverified,,Reported order
+2026-11,MOFGen,materials design result,NA,NA,E1,unverified,https://doi.org/10.1038/s43588-026-01058-x,Physical scale-up not established
