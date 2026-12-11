@@ -18,9 +18,10 @@ This folder is the active research context. Read all three files before updating
 
 ## Verification labels (from 2026-12-11)
 
+- `verified-primary`: the primary document was opened and read in full.
 - `primary-extract`: the issuer's own release, filing or paper was located and the figure was read in a search-tool extract of it. The full page was not opened, so a full read is still owed.
 - `secondary-only`: found only in news or call coverage.
 - `contradicted`: the primary source gives a different figure.
 - `not-found` / `unverified`: nothing located, or not yet checked.
 
-No row is fully verified yet: the research session could not open journal, sec.gov or issuer sites directly.
+Only the two aptamer rows are fully verified. sec.gov refuses clients that do not declare a contact address, and nature.com and issuer sites were not reachable from the research session.
