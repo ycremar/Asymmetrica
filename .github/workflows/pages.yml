@@ -5,7 +5,7 @@ on:
     - cron: '30 23 * * 1-5'
   push:
     branches: [main]
-    paths: ['site/**', 'scripts/build_site.py', 'scripts/providers.py', 'scripts/daily_dashboard.py', 'assets/logo.svg', '.github/workflows/pages.yml']
+    paths: ['site/**', 'scripts/**', 'src/**', 'assets/logo.svg', '.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -30,6 +30,7 @@ jobs:
       - run: python scripts/build_site.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - run: python scripts/build_drawdown.py
       - run: cp assets/logo.svg site/logo.svg
       - uses: actions/upload-pages-artifact@v3
         with:

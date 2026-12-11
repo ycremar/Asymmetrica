@@ -53,6 +53,8 @@ the 15%, 20% and 25% barriers, with 90% block-bootstrap intervals spanning
 zero. No 35%+ touch occurs in this window, so those frequencies are zero with
 degenerate intervals: an artefact of coverage, not evidence of zero risk.
 
-V0 therefore remains unvalidated and no probabilities are published. Open
+V0 therefore remains unvalidated. The terminal shows the unconditional
+historical frequencies and intervals from this window, rebuilt daily by
+`scripts/build_drawdown.py` and labelled as unvalidated, not as forecasts. Open
 tasks: a licensed multi-decade daily series, a verified fixed 2026 anchor, a
 reserved untouched test period, calibration diagnostics and CRPS.

@@ -15,3 +15,4 @@ reports/private/
 *.sqlite*
 site/snapshot.json
 .market-cache/
+site/drawdown.json

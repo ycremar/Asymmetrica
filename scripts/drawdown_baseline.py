@@ -26,6 +26,47 @@ def frequency(threshold, current=None, bandwidth=None):
     return statistic
 
 
+def report(series, anchor=None, bandwidth=.05, stride=21, draws=1000, seed=0):
+    """V0 frequencies for a point-in-time PriceSeries; ValueError if unusable."""
+    if len(series.rows) < 504:
+        raise ValueError("at least 504 trading-session rows required")
+    closes = series.closes
+    sample = observations(closes, stride=stride)
+    fixed = anchor is not None
+    anchor = anchor if fixed else max(closes[-252:])
+    if closes[-1] > anchor:
+        raise ValueError("latest close exceeds the anchor; an anchor must be a prior high")
+    current = 1 - closes[-1] / anchor
+    block = ceil(252 / stride)
+    count = sum(abs(o.current_drawdown-current) <= bandwidth for o in sample)
+
+    def interval(statistic):
+        result = block_bootstrap(sample, statistic, block, draws, seed)
+        return list(result) if result else None
+
+    return {
+        "model": "empirical-v0",
+        "as_of": str(series.rows[-1][0]),
+        "coverage": audit(series).as_dict(),
+        "anchor_type": "fixed" if fixed else "trailing_252_session_high",
+        "anchor": anchor,
+        "current_drawdown": current,
+        "already_breached": [d for d in THRESHOLDS if current + 1e-12 >= d],
+        "historical_sample_count": len(sample),
+        "approx_independent_windows": round(len(closes) / 252, 1),
+        "conditional_sample_count": count,
+        "unconditional": survival(sample, THRESHOLDS),
+        "unconditional_interval_90": {
+            d: interval(frequency(d)) for d in THRESHOLDS},
+        "conditional": survival(sample, THRESHOLDS, current, bandwidth) if count else None,
+        "conditional_interval_90": {
+            d: interval(frequency(d, current, bandwidth))
+            for d in THRESHOLDS} if count else None,
+        "interval_method": f"circular moving-block bootstrap, block={block} observations",
+        "status": "unvalidated_overlapping_historical_frequency"
+    }
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("csv", help="CSV with date,close columns (trading sessions)")
@@ -38,44 +79,11 @@ def main():
     args = p.parse_args()
     try:
         series = load_closes(args.csv).until(date.fromisoformat(args.as_of))
+        result = report(series, args.anchor, args.bandwidth, args.stride,
+                        args.draws, args.seed)
     except ValueError as exc:
         p.error(str(exc))
-    if len(series.rows) < 504:
-        p.error("at least 504 trading-session rows required")
-    closes = series.closes
-    sample = observations(closes, stride=args.stride)
-    anchor = args.anchor or max(closes[-252:])
-    if closes[-1] > anchor:
-        p.error("latest close exceeds the anchor; an anchor must be a prior high")
-    current = 1 - closes[-1] / anchor
-    block = ceil(252 / args.stride)
-    count = sum(abs(o.current_drawdown-current) <= args.bandwidth for o in sample)
-
-    def interval(statistic):
-        result = block_bootstrap(sample, statistic, block, args.draws, args.seed)
-        return list(result) if result else None
-
-    print(json.dumps({
-        "model": "empirical-v0",
-        "as_of": str(series.rows[-1][0]),
-        "coverage": audit(series).as_dict(),
-        "anchor_type": "fixed" if args.anchor else "trailing_252_session_high",
-        "anchor": anchor,
-        "current_drawdown": current,
-        "already_breached": [d for d in THRESHOLDS if current + 1e-12 >= d],
-        "historical_sample_count": len(sample),
-        "approx_independent_windows": round(len(closes) / 252, 1),
-        "conditional_sample_count": count,
-        "unconditional": survival(sample, THRESHOLDS),
-        "unconditional_interval_90": {
-            d: interval(frequency(d)) for d in THRESHOLDS},
-        "conditional": survival(sample, THRESHOLDS, current, args.bandwidth) if count else None,
-        "conditional_interval_90": {
-            d: interval(frequency(d, current, args.bandwidth))
-            for d in THRESHOLDS} if count else None,
-        "interval_method": f"circular moving-block bootstrap, block={block} observations",
-        "status": "unvalidated_overlapping_historical_frequency"
-    }, indent=2))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
