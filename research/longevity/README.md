@@ -18,8 +18,8 @@ This folder is the active research context. Read all three files before updating
 
 ## Verification labels (from 2026-12-11)
 
-- `verified-primary`: the primary document was opened and read in full.
-- `primary-extract`: the issuer's own release, filing or paper was located and the figure was read in a search-tool extract of it. The full page was not opened, so a full read is still owed.
+- `verified-primary`: the primary document was opened directly and the figure was confirmed in it, in context. The caveat says what was confirmed.
+- `primary-extract`: the issuer's own release, filing or paper was located and the figure was read in a search-tool extract of it. The document itself was not opened, so a direct check is still owed.
 - `secondary-only`: found only in news or call coverage.
 - `contradicted`: the primary source gives a different figure.
 - `not-found` / `unverified`: nothing located, or not yet checked.
