@@ -104,3 +104,50 @@ H1 pooled Brier gap against unconditional below zero, interval excluding zero;
 H2 the same against V0 drawdown-conditioned; H3 allocation alpha above zero,
 interval excluding zero. The test run is logged below once executed.
 
+## Test-period run (2026-12-11, executed once, specification a21a4d6)
+
+Origins 2000-01-04 to 2025-10-22 (310 origins, 2,052 origin-barrier pairs,
+about 25 independent windows); allocation 2000-01 to 2026-10.
+
+| Hypothesis | Result | Verdict |
+|---|---|---|
+| H1 selected model beats unconditional | Brier gap -0.019, interval -0.054 to +0.008 | Not confirmed |
+| H2 selected model beats V0 drawdown-conditioned | Brier gap +0.005, interval -0.013 to +0.022 | Not confirmed |
+| H3 allocation alpha above zero | +1.0% a year, interval -1.5% to +3.3% | Not confirmed |
+
+The selected model (analytic, trailing-252 volatility) was the best of six in
+development and among the worst in the test period: the ranking did not
+persist. It was overconfident when volatility was high: where it forecast 84%
+on average, 65% of barriers were touched; where it forecast 59%, 40% were.
+After 2000, volatility spikes (2008, 2020) faded faster than a trailing year
+of returns implies. No variant beat V0 drawdown-conditioned in the test
+period (gaps -0.002 to +0.005, all intervals spanning zero).
+
+What did hold: V0 drawdown-conditioned beat unconditional in the test period
+(pooled Brier 0.106 against 0.130, gap -0.024, interval -0.044 to -0.009).
+The earlier post-1990 look means this is supportive, not a clean
+confirmation.
+
+Allocation, every rule, test period: no rule's alpha or Sharpe difference had
+an interval excluding zero. All cut the maximum drawdown from 55% to 31% and
+ran at a market beta of 0.53 to 0.65; compound return was 6.7% to 8.1% a year
+against 8.5% for the market. The development-period alpha of about 3% a year
+did not repeat.
+
+Decisions: the volatility-distance model is not adopted and is kept only as a
+documented failed experiment. V0 drawdown-conditioned is the reference
+model. The forecasts describe risk; there is no evidence that they produce
+excess return, only lower exposure and shallower drawdowns at a cost in
+return. The test period is now spent for price-state models: any further
+candidate from this theme scored on 2000 onward is exploratory by
+construction. A new theme (for example valuation or credit) needs its own
+pre-declared specification and should be judged mainly on data after
+2026-10.
+
+## Open tasks
+
+A verified fixed 2026 anchor; CRPS; a check of V0 against a licensed S&P 500
+price series; point-in-time datasets for one further theme. The terminal
+(`scripts/build_drawdown.py`) uses the French proxy and shows the
+unconditional and drawdown-conditioned historical frequencies, labelled as
+frequencies, not forecasts.

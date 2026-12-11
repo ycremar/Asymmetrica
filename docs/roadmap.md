@@ -9,4 +9,7 @@
 7. Simulate probability-triggered cash allocation with transaction costs and cash yields.
 8. Maintain AI Venture and Longevity evidence notebooks and dated research briefs.
 
+Status, 2026-12-11: steps 1 and 2 are done on a long proxy series and a first
+version of step 7 has been run; see `docs/drawdown-methodology.md`.
+
 No automatic execution or order placement is authorized.

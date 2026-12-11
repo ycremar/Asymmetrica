@@ -38,4 +38,6 @@ An evidence-driven investment research laboratory spanning frontier technology, 
 
 Build an empirical 12-month fixed-anchor barrier-touch baseline, then test whether valuation, earnings, liquidity, credit and policy expectations improve calibration. Prediction markets are initially observation-only.
 
+Status: the baseline is built and evaluated on a 100-year proxy with a reserved test period. Conditioning on the current drawdown improves the forecast; a volatility-scaled refinement and a cash-allocation rule did not hold up out of sample. See [methodology and results](docs/drawdown-methodology.md).
+
 This public repository contains research infrastructure, not investment advice. No proprietary data, credentials, personal portfolio details or restricted source datasets should be committed.
