@@ -39,12 +39,12 @@ Verification pass over `evidence.csv` and the named scientific items. A web-fetc
 
 | Outcome | Count | Rows |
 |---|---|---|
-| verified-primary | 6 | AI BioDesign $95M; Pinal 1.7x titer; Aptamer 4,400 constructs; Aptamer 42.1% R3 hit rate; AutoDNA >20 instruments; AutoDNA >11,000 operations |
+| primary-extract | 6 | AI BioDesign $95M; Pinal 1.7x titer; Aptamer 4,400 constructs; Aptamer 42.1% R3 hit rate; AutoDNA >20 instruments; AutoDNA >11,000 operations |
 | secondary-only | 4 | ART 950 agents; Biohub $1.8B; DHR 83% time reduction; DHR 68% step reduction |
 | contradicted | 1 | AutoDNA 3.2x "concurrent execution speedup" |
 | not-found | 0 | — |
 
-(Ten new Q3/Q4-2026 earnings rows were also added — see below — all primary-source URLs; 7 verified-primary, 2 DHR secondary-only transcript, plus a guidance row.)
+(Ten new Q3/Q4-2026 earnings rows were also added — see below — all primary-source URLs; 7 primary-extract, 2 DHR secondary-only transcript, plus a guidance row.)
 
 ### Corrections and contradictions
 - **AutoDNA concurrent-execution speedup 3.2x → corrected to ~3x, `contradicted`.** The 3.2x figure traces to a single secondary article. The arXiv preprint (2507.02379) and the project page state ~3x (3-fold) throughput, and frame it as a gain from real-time status-aware scheduling in multi-user shared-resource settings — a scheduling/throughput result, not a 3.2x concurrent-execution speedup. The exact Nature number could not be read directly.
