@@ -20,9 +20,10 @@ Copyright 2026 Eugene F. Fama and Kenneth R. French
 
 def test_compounds_market_return_and_skips_preamble_and_footer():
     rows = market_index(SAMPLE)
-    assert [d for d, _ in rows] == [date(1926, 7, 1), date(1926, 7, 2)]
+    assert [r[0] for r in rows] == [date(1926, 7, 1), date(1926, 7, 2)]
     assert rows[0][1] == pytest.approx(100 * 1.001)
     assert rows[1][1] == pytest.approx(100 * 1.001 * 0.99)
+    assert rows[1][2] == pytest.approx(100 * 1.0001 ** 2)
 
 
 def test_missing_return_is_an_error():

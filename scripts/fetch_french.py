@@ -1,8 +1,9 @@
 """Build a daily US market index from the Kenneth French Data Library.
 
 Run: python scripts/fetch_french.py
-Writes data/raw/FF_MKT.csv (gitignored) with provenance. The index compounds
-the daily market return (Mkt-RF + RF) from 100. It is a value-weighted,
+Writes data/raw/FF_MKT.csv (gitignored) with provenance. `close` compounds
+the daily market return (Mkt-RF + RF) from 100; `cash` compounds the daily
+Treasury-bill return (RF) from 100. It is a value-weighted,
 dividend-reinvested index of all CRSP US firms: a proxy for, not a copy of,
 the S&P 500 price index. Reinvested dividends make its drawdowns slightly
 shallower than a price index's. The exchange held Saturday sessions before
@@ -25,13 +26,13 @@ MISSING = {"-99.99", "-999"}
 
 
 def market_index(text, base=100.0):
-    """Parse the daily factors CSV into [(date, index level)].
+    """Parse the daily factors CSV into [(date, market level, cash level)].
 
     Daily rows are those whose first field is an eight-digit date; the
     preamble and copyright footer are skipped. A missing or implausible
     return is an error rather than a silently bridged gap.
     """
-    columns, rows, level, previous = None, [], base, None
+    columns, rows, level, cash, previous = None, [], base, base, None
     for line in text.splitlines():
         fields = [f.strip() for f in line.split(",")]
         if columns is None:
@@ -51,7 +52,8 @@ def market_index(text, base=100.0):
         if previous is not None and day <= previous:
             raise ValueError(f"{day}: dates not strictly increasing")
         level *= 1 + change
-        rows.append((day, level))
+        cash *= 1 + float(riskfree) / 100
+        rows.append((day, level, cash))
         previous = day
     if columns is None:
         raise ValueError("no Mkt-RF/RF header found")
@@ -60,20 +62,25 @@ def market_index(text, base=100.0):
     return rows
 
 
+def download():
+    """Return (member name, CSV text) of the published daily factors file."""
+    with urlopen(URL, timeout=90) as response:
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
+    member = archive.namelist()[0]
+    return member, archive.read(member).decode("utf-8-sig")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="data/raw")
     args = p.parse_args()
-    with urlopen(URL, timeout=90) as response:
-        archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    member = archive.namelist()[0]
-    text = archive.read(member).decode("utf-8-sig")
+    member, text = download()
     rows = market_index(text)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     target = out / "FF_MKT.csv"
-    target.write_text("date,close\n" + "".join(
-        f"{d},{v!r}\n" for d, v in rows), encoding="utf-8")
+    target.write_text("date,close,cash\n" + "".join(
+        f"{d},{v!r},{c!r}\n" for d, v, c in rows), encoding="utf-8")
     (out / "FF_MKT.meta.json").write_text(json.dumps({
         "series": "FF_MKT", "source": "Kenneth R. French Data Library",
         "source_url": URL, "reference": LIBRARY, "member": member,
@@ -83,7 +90,8 @@ def main():
         "rows": len(rows), "units": "index, first session return applied to 100",
         "transformations": [
             "daily total return = (Mkt-RF + RF) / 100",
-            "index = 100 * cumulative product of (1 + daily total return)"],
+            "close = 100 * cumulative product of (1 + daily total return)",
+            "cash = 100 * cumulative product of (1 + RF / 100)"],
         "status": "derived proxy; total-return US market, not the S&P 500",
     }, indent=2) + "\n", encoding="utf-8")
     print(f"{target}: {len(rows)} rows, {rows[0][0]} to {rows[-1][0]}")

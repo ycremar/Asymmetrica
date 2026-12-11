@@ -69,10 +69,38 @@ exploratory: from June 1952 (no Saturday sessions) the gap stays negative
 with intervals excluding zero at 15% to 30% only; from 1990 only at 15% and
 20%. The advantage at 35% and deeper depends on the 1929-1942 period.
 
-V0 remains unvalidated: no untouched test period was reserved before these
-runs, so the result is exploratory. The terminal still shows the unconditional
-FRED SP500 frequencies from the ten-year window, rebuilt daily by
-`scripts/build_drawdown.py` and labelled as unvalidated, not as forecasts. Open
-tasks: reserve an untouched test period, decide whether the terminal should
-use the long proxy, a verified fixed 2026 anchor, calibration diagnostics,
-CRPS, and a check against a licensed S&P 500 price series.
+## Reserved test period and frozen specification (2026-12-11)
+
+Test period: origins from 2000-01-01 onward on the French proxy. Development
+period: origins whose forward window closed before that date (1929-10 to
+1998-12, 869 origins). The earlier full-sample and post-1990 runs above had
+already shown V0 results inside the test period, so it is untouched only for
+the comparison below, not for V0 itself.
+
+Candidate theme, chosen before any scoring: price state only, namely the
+volatility-scaled distance to the barrier (`asymmetrica.voldistance`). No
+macro, valuation, credit or liquidity inputs. Six variants were declared in
+advance: analytic (zero fitted parameters) or calibrated (walk-forward
+frequency in z), each with long-run, trailing-252 or blended volatility.
+Selection rule, also fixed in advance: lowest pooled Brier score on the
+development period.
+
+Development result (`scripts/evaluate_models.py`): pooled Brier 0.115
+unconditional, 0.098 V0 drawdown-conditioned, 0.081 analytic with
+trailing-252 volatility (selected), 0.084 analytic blend, 0.088 to 0.092 for
+the calibrated variants. The selected model's gap was -0.034 against
+unconditional and -0.017 against V0 drawdown-conditioned; both 90% intervals
+exclude zero.
+
+Allocation rule, fixed in advance (`asymmetrica.allocation`): monthly, hold
+min(1, base rate / model probability) of the market at the 20% barrier and
+Treasury bills otherwise, 10 bp per unit of turnover, no leverage.
+Development result 1929-10 to 1999-12 for the selected model: annual alpha
++3.3% (90% interval +1.4% to +5.2%), Sharpe 0.66 against 0.44, maximum
+drawdown 44% against 82%.
+
+Frozen hypotheses for the single test-period run, selected model only:
+H1 pooled Brier gap against unconditional below zero, interval excluding zero;
+H2 the same against V0 drawdown-conditioned; H3 allocation alpha above zero,
+interval excluding zero. The test run is logged below once executed.
+
