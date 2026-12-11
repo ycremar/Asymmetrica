@@ -4,7 +4,7 @@
 <section class="card"><h2>Candidate board</h2><p>Where each candidate stands on the evidence ladder, from hypothesis (E0) to realized incremental cash flow (E6), and the next result that would change the judgment. Judgments are research decisions, not orders.</p><div class="scroll"><table style="min-width:760px"><thead><tr><th>Candidate</th><th>Bottleneck</th><th>Judgment</th><th>Evidence stage</th><th>Next test</th></tr></thead><tbody id="board"></tbody></table></div></section>
 <section class="card"><h2>Latest reported growth</h2><p>Year-on-year growth in each candidate's most relevant reported line. The lines differ by company (revenue, a segment, or orders), so read the basis beside each name before comparing.</p><div id="growth"></div><div id="growthTable"></div></section>
 <section class="card"><h2>How strong is the evidence?</h2><p>Every figure in the ledger, by how far along the evidence ladder it sits and how well its source was checked. "Other" holds forecasts and context figures that are not on the ladder.</p><div id="legend"></div><div id="stages"></div><div id="stagesTable"></div></section>
-<section class="card" id="counterCard" hidden><h2>Counterevidence on file</h2><p>Ledger figures recorded because they cut against the thesis.</p><ul class="notes" id="counter"></ul></section>
+<section class="card" id="counterCard" hidden><h2>Counterevidence and corrections on file</h2><p>Ledger figures that cut against the thesis, or that the source check corrected.</p><ul class="notes" id="counter"></ul></section>
 <small id="foot"></small></main>
 <script type="module">
 import {h,bars,columns,legend,tableView,onResize,nav} from './viz.js';
