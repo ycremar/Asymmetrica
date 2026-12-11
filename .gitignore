@@ -13,3 +13,5 @@ data/snapshots/
 data/processed/
 reports/private/
 *.sqlite*
+site/snapshot.json
+.market-cache/

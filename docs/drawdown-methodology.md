@@ -40,6 +40,19 @@ terminal probabilities are not physical path-touch probabilities.
 
 ## Status
 
-V0 code is a starter, not calibrated or validated on real historical data.
-Data ingestion, historical coverage audit, fixed-anchor live inference,
-confidence intervals and walk-forward evaluation are open tasks.
+Implemented: validated CSV ingestion and coverage audit (`asymmetrica.data`),
+fixed-anchor inference (`scripts/drawdown_baseline.py --anchor`), purged
+walk-forward scoring of future-only touches and circular moving-block
+bootstrap intervals (`asymmetrica.evaluation`, `scripts/evaluate_baseline.py`).
+
+First real-data run (FRED SP500, 2016-12-12 to 2026-12-09, 2,512 sessions,
+96 monthly-stride labels, about ten independent 252-session windows):
+conditioning on the current drawdown did not beat the unconditional frequency.
+Brier gaps (conditional minus unconditional) were +0.006, +0.020 and +0.009 at
+the 15%, 20% and 25% barriers, with 90% block-bootstrap intervals spanning
+zero. No 35%+ touch occurs in this window, so those frequencies are zero with
+degenerate intervals: an artefact of coverage, not evidence of zero risk.
+
+V0 therefore remains unvalidated and no probabilities are published. Open
+tasks: a licensed multi-decade daily series, a verified fixed 2026 anchor, a
+reserved untouched test period, calibration diagnostics and CRPS.

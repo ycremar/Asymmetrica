@@ -26,3 +26,26 @@ verified before automated ingestion or redistribution.
 FRED series: https://fred.stlouisfed.org/series/{id}. Vintage data:
 https://alfred.stlouisfed.org/. Source timestamps and release lags matter.
 No redistribution of licensed datasets without permission.
+
+## Live terminal adapters
+
+Order of preference per tile (`scripts/providers.py`). The newest observation
+wins; a stale or failing feed falls through to the next one.
+
+| Tile | Primary | Fallback |
+|---|---|---|
+| S&P 500 | FRED (SP500) | — |
+| Nasdaq Composite | Nasdaq historical quotes | FRED (NASDAQCOM) |
+| VIX | Cboe VIX history CSV | FRED (VIXCLS) |
+| 10Y Treasury, 10Y real yield | US Treasury XML | FRED |
+| High-yield OAS | FRED (BAMLH0A0HYM2) | — |
+| SOFR | New York Fed | FRED |
+| IORB, bank reserves | Federal Reserve Board DDP | FRED |
+| Financial conditions | FRED (NFCI) | Chicago Fed CSV (seen stale) |
+
+FRED drops requests with a browser-style User-Agent and answers in about ten
+seconds; adapters use the default client agent and a long timeout. Setting a
+`FRED_API_KEY` repository secret adds the keyed API ahead of the CSV endpoint.
+The Board's DDP is scheduled for retirement in 2027. S&P, Nasdaq, Cboe and ICE
+index values are third-party property: only the latest value is shown, with
+attribution; their terms have not been reviewed for this use.

@@ -1,9 +1,7 @@
-"""Collect latest public FRED observations and render a Markdown dashboard."""
-import csv
-import io
-from datetime import datetime, timezone
+"""Collect latest public observations and render a Markdown dashboard."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.request import urlopen, Request
 
 SERIES = {
     "SP500": ("S&P 500", "points"),
@@ -20,16 +18,8 @@ SERIES = {
 
 
 def fetch(series):
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-    with urlopen(Request(url, headers={"User-Agent": "Asymmetrica research"}), timeout=20) as response:
-        rows = list(csv.reader(io.StringIO(response.read().decode("utf-8"))))
-    values = []
-    for row in rows[1:]:
-        try:
-            values.append((row[0], float(row[1])))
-        except (ValueError, IndexError):
-            continue
-    return sorted(values)
+    from providers import observe
+    return observe(series, log=lambda text: print(text, flush=True))
 
 
 def main():
@@ -37,19 +27,17 @@ def main():
     lines = ["# Asymmetrica | Daily intelligence", "",
              f"Retrieved: {now.isoformat()}",
              "Public observations; release lags apply. Not a live closing tape.", "",
-             "| Signal | Latest | Prior observation change | Observation date | Age (days) | Source |",
-             "|---|---:|---:|---|---:|---|"]
-    for series, (name, unit) in SERIES.items():
-        source = f"[FRED](https://fred.stlouisfed.org/series/{series})"
-        try:
-            rows = fetch(series)
-            date, value = rows[-1]
-            age = (now.date() - datetime.fromisoformat(date).date()).days
-            change = f"{value-rows[-2][1]:+.3f}" if len(rows)>1 else "NA"
-            lines.append(f"| {name} | {value:,.3f} {unit} | {change} | {date} | {age} | {source} |")
-        except Exception as exc:
-            print(f"{series}: {type(exc).__name__}")
-            lines.append(f"| {name} | NA | NA | NA | NA | {source} |")
+             "| Signal | Latest | Observation date | Age (days) | Source |",
+             "|---|---:|---|---:|---|"]
+    with ThreadPoolExecutor(max_workers=len(SERIES)) as pool:
+        results = list(pool.map(fetch, SERIES))
+    for (series, (name, unit)), result in zip(SERIES.items(), results):
+        if result is None:
+            lines.append(f"| {name} | NA | NA | NA | unavailable |")
+            continue
+        (day, value), source, url = result
+        age = (now.date() - date.fromisoformat(day)).days
+        lines.append(f"| {name} | {value:,.3f} {unit} | {day} | {age} | [{source}]({url}) |")
     lines += ["", "## Drawdown monitor", "",
               "Fixed 2026 anchor: not verified. Barrier probabilities: NA (not calibrated).",
               "", "## Research radar", "",
