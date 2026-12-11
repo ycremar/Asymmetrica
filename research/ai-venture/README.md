@@ -18,3 +18,8 @@ A technological breakthrough alone is not an investment recommendation.
 ## Active research
 
 - [AI capacity research — August–December 2026](ai-capacity-2026.md)
+
+- [Analytical framework and decision log](analysis.md)
+- [Quantitative evidence ledger](evidence.csv)
+
+This folder is the active research context. Read all three files before updating judgments. Historical claims with missing source URLs remain unverified; preserve provenance and append dated revisions. Do not commit personal holdings or restricted data.
