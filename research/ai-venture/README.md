@@ -14,3 +14,7 @@ then test whether scarcity translates into durable economics.
 - Falsification criteria, catalysts, dated sources and thesis revisions
 
 A technological breakthrough alone is not an investment recommendation.
+
+## Active research
+
+- [AI capacity research — August–December 2026](ai-capacity-2026.md)
