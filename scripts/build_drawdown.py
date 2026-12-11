@@ -11,15 +11,31 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from asymmetrica.data import parse_closes  # noqa: E402
+from asymmetrica.drawdown import observations  # noqa: E402
 from drawdown_baseline import THRESHOLDS, report  # noqa: E402
 from fetch_french import LIBRARY, download, market_index  # noqa: E402
 
 SERIES = "FF_MKT"
 CACHE = Path(".market-cache/drawdown.json")
 TARGET = Path("site/drawdown.json")
+EDGES = [i / 20 for i in range(11)]  # 0%, 5%, ... 50%; the last bin is open
+
+
+def distribution(sample, current=None, bandwidth=.05):
+    """Share of dates by deepest drawdown reached in the labelled horizon."""
+    depths = [o.forward_drawdown for o in sample if current is None
+              or abs(o.current_drawdown - current) <= bandwidth]
+    if not depths:
+        return None
+    counts = [0] * len(EDGES)
+    for depth in depths:
+        counts[min(int((depth + 1e-12) * 20), len(EDGES) - 1)] += 1
+    return {"count": len(depths), "median": median(depths),
+            "shares": [c / len(depths) for c in counts]}
 
 
 def build():
@@ -29,6 +45,7 @@ def build():
     r = report(series)
     conditional = r["conditional"] or {}
     intervals = r["conditional_interval_90"] or {}
+    sample = observations(series.closes, stride=21)
     return {
         "status": "unvalidated_historical_frequency",
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
@@ -42,6 +59,11 @@ def build():
         "anchor_type": r["anchor_type"],
         "current_drawdown": r["current_drawdown"],
         "conditional_sample_count": r["conditional_sample_count"],
+        "distribution": {
+            "edges": EDGES,
+            "all": distribution(sample),
+            "similar": distribution(sample, r["current_drawdown"]),
+        },
         "barriers": [{
             "threshold": d,
             "frequency": r["unconditional"][d],
