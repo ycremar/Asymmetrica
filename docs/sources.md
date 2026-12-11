@@ -6,6 +6,7 @@ verified before automated ingestion or redistribution.
 | Factor | Source | Identifier / reference | Cadence |
 |---|---|---|---|
 | Index close | FRED | SP500; limited history, obtain licensed longer series | Daily |
+| US market proxy | Kenneth French Data Library | Daily Mkt-RF + RF from 1926; total-return CRSP market, not the S&P 500; `scripts/fetch_french.py` | Daily, monthly updates |
 | Valuation / EPS | FactSet | https://insight.factset.com/ | Weekly |
 | Real yield | FRED | DFII10 | Daily |
 | Bank reserves | FRED | WRESBAL | Weekly |

@@ -53,8 +53,26 @@ the 15%, 20% and 25% barriers, with 90% block-bootstrap intervals spanning
 zero. No 35%+ touch occurs in this window, so those frequencies are zero with
 degenerate intervals: an artefact of coverage, not evidence of zero risk.
 
-V0 therefore remains unvalidated. The terminal shows the unconditional
-historical frequencies and intervals from this window, rebuilt daily by
+Second run, long proxy (Kenneth French Data Library daily market return,
+`scripts/fetch_french.py`, 1926-07-01 to 2026-10-30, 26,360 sessions, 1,232
+monthly-stride labels, about 105 independent 252-session windows). The series
+is a value-weighted, dividend-reinvested index of all CRSP US firms, not the
+S&P 500 price index, so levels and drawdown depths are not interchangeable
+with the first run. Conditioning on the current drawdown beat the
+unconditional frequency: Brier gaps were -0.039, -0.030, -0.024, -0.014,
+-0.014 and -0.014 at the 15% to 40% barriers (skill 15% to 19%), with 90%
+block-bootstrap intervals excluding zero. At 50% the gap was -0.002 with an
+interval spanning zero.
+
+Subsample sensitivity, run after seeing the full-sample result and therefore
+exploratory: from June 1952 (no Saturday sessions) the gap stays negative
+with intervals excluding zero at 15% to 30% only; from 1990 only at 15% and
+20%. The advantage at 35% and deeper depends on the 1929-1942 period.
+
+V0 remains unvalidated: no untouched test period was reserved before these
+runs, so the result is exploratory. The terminal still shows the unconditional
+FRED SP500 frequencies from the ten-year window, rebuilt daily by
 `scripts/build_drawdown.py` and labelled as unvalidated, not as forecasts. Open
-tasks: a licensed multi-decade daily series, a verified fixed 2026 anchor, a
-reserved untouched test period, calibration diagnostics and CRPS.
+tasks: reserve an untouched test period, decide whether the terminal should
+use the long proxy, a verified fixed 2026 anchor, calibration diagnostics,
+CRPS, and a check against a licensed S&P 500 price series.
