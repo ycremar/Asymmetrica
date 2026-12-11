@@ -23,3 +23,12 @@ A technological breakthrough alone is not an investment recommendation.
 - [Quantitative evidence ledger](evidence.csv)
 
 This folder is the active research context. Read all three files before updating judgments. Historical claims with missing source URLs remain unverified; preserve provenance and append dated revisions. Do not commit personal holdings or restricted data.
+
+## Verification labels (from 2026-12-11)
+
+- `primary-extract`: the issuer's own release, filing or paper was located and the figure was read in a search-tool extract of it. The full page was not opened, so a full read is still owed.
+- `secondary-only`: found only in news or call coverage.
+- `contradicted`: the primary source gives a different figure.
+- `not-found` / `unverified`: nothing located, or not yet checked.
+
+No row is fully verified yet: the research session could not open sec.gov or issuer sites directly.
