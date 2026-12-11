@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asymmetrica research track</title><link rel="stylesheet" href="viz.css">
+<main><div id="nav"></div><h1 id="title">Research track</h1><p id="thesis">Loading…</p>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h2>Candidate board</h2><p>Where each candidate stands on the evidence ladder, from hypothesis (E0) to realized incremental cash flow (E6), and the next result that would change the judgment. Judgments are research decisions, not orders.</p><div class="scroll"><table style="min-width:760px"><thead><tr><th>Candidate</th><th>Bottleneck</th><th>Judgment</th><th>Evidence stage</th><th>Next test</th></tr></thead><tbody id="board"></tbody></table></div></section>
+<section class="card"><h2>Latest reported growth</h2><p>Year-on-year growth in each candidate's most relevant reported line. The lines differ by company (revenue, a segment, or orders), so read the basis beside each name before comparing.</p><div id="growth"></div><div id="growthTable"></div></section>
+<section class="card"><h2>How strong is the evidence?</h2><p>Every figure in the ledger, by how far along the evidence ladder it sits and how well its source was checked. "Other" holds forecasts and context figures that are not on the ladder.</p><div id="legend"></div><div id="stages"></div><div id="stagesTable"></div></section>
+<section class="card" id="counterCard" hidden><h2>Counterevidence on file</h2><p>Ledger figures recorded because they cut against the thesis.</p><ul class="notes" id="counter"></ul></section>
+<small id="foot"></small></main>
+<script type="module">
+import {h,bars,columns,legend,tableView,onResize,nav} from './viz.js';
+const track=new URLSearchParams(location.search).get('t')==='longevity'?'longevity':'ai-venture';
+const LEVEL={'verified-primary':['Read in full','--s1'],'primary-extract':['Seen in an extract of the primary source','--s2'],'secondary-only':['News or call coverage only','--s3'],'contradicted':['Contradicted and corrected','--s4'],'other':['Not yet checked','--muted']};
+const STAGE={E0:'Hypothesis',E1:'Computational result',E2:'Physical experiment',E3:'Funded program',E4:'Commercial commitment',E5:'Realized revenue',E6:'Realized cash flow'};
+const JUDGE={advance:['▲','Advance to diligence'],monitor:['●','Monitor'],downgrade:['▼','Downgrade']};
+const color=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:1})+'%';
+fetch(`research-${track}.json`,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
+  document.title='Asymmetrica | '+d.title;document.querySelector('#nav').append(nav(d.title));
+  document.querySelector('#title').textContent=d.title;document.querySelector('#thesis').textContent=d.thesis;
+  const c=d.candidates,L=d.ledger,count=j=>c.filter(x=>x.judgment===j).length;
+  const kpi=(label,value,sub)=>h('div',{class:'kpi'},h('div',{class:'label',text:label}),h('div',{class:'value',text:value}),h('div',{class:'sub',text:sub}));
+  document.querySelector('#kpis').append(
+    kpi('Candidates tracked',String(c.length),`${count('monitor')} on monitor`),
+    kpi('Advance to diligence',String(count('advance')),c.filter(x=>x.judgment==='advance').map(x=>x.candidate).join(', ')||'None'),
+    kpi('Downgraded',String(count('downgrade')),c.filter(x=>x.judgment==='downgrade').map(x=>x.candidate).join(', ')||'None'),
+    kpi('Ledger figures',String(L.rows),`latest event ${L.latest_period}`),
+    kpi('Sources read in full',`${L.by_level['verified-primary']} of ${L.rows}`,`${L.by_level['secondary-only']} rest on news coverage only`));
+  const order={advance:0,downgrade:1,monitor:2},board=document.querySelector('#board');
+  for(const x of [...c].sort((a,b)=>order[a.judgment]-order[b.judgment])){
+    const [icon,label]=JUDGE[x.judgment],n=x.stage?d.stages.indexOf(x.stage):-1;
+    const meter=h('span',{class:'meter','aria-hidden':'true'},...d.stages.map((_,i)=>h('b',i<=n?{class:'on'}:{})));
+    board.append(h('tr',{},h('td',{},h('strong',{text:x.candidate}),h('br'),h('small',{text:x.name})),h('td',{text:x.bottleneck}),
+      h('td',{},h('span',{class:'status '+x.judgment},h('i',{text:icon}),document.createTextNode(label))),
+      h('td',{},x.stage?meter:null,document.createTextNode(x.stage?`${x.stage} · ${STAGE[x.stage]}`:'Forecast only, not yet on the ladder')),h('td',{text:x.next_test})));
+  }
+  const g=c.filter(x=>x.growth_pct!=null).sort((a,b)=>b.growth_pct-a.growth_pct);
+  const draw=()=>{
+    bars(document.querySelector('#growth'),g.map(x=>({label:x.candidate,sub:x.name,value:x.growth_pct,note:x.growth_basis})),pct);
+    columns(document.querySelector('#stages'),[...d.stages,'other'].map(st=>({label:st==='other'?'Other (forecasts, context)':`${st} · ${STAGE[st]}`,short:st==='other'?'Other':st,parts:d.levels.map(l=>({name:LEVEL[l][0],color:color(LEVEL[l][1]),value:L.by_stage[st][l]}))})));
+  };
+  draw();onResize(draw);
+  document.querySelector('#growthTable').append(tableView(['Candidate','Growth, year on year','Basis'],g.map(x=>[`${x.candidate} (${x.name})`,pct(x.growth_pct),x.growth_basis])));
+  const used=d.levels.filter(l=>L.by_level[l]>0);
+  document.querySelector('#legend').append(legend(used.map(l=>({name:`${LEVEL[l][0]} (${L.by_level[l]})`,color:color(LEVEL[l][1])}))));
+  document.querySelector('#stagesTable').append(tableView(['Stage',...used.map(l=>LEVEL[l][0])],[...d.stages,'other'].map(st=>[st==='other'?'Other':`${st} · ${STAGE[st]}`,...used.map(l=>L.by_stage[st][l])])));
+  const notes=[...L.counterevidence,...L.contradicted.filter(x=>!L.counterevidence.includes(x))];
+  if(notes.length){document.querySelector('#counterCard').hidden=false;for(const n of notes){const li=h('li',{},h('b',{text:`${n.entity}: ${n.metric}`}),document.createTextNode(` — ${n.value==='NA'?'':n.value+' '+n.unit+'. '}${n.note} `));if(n.source_url&&/^https:\/\//.test(n.source_url))li.append(h('a',{href:n.source_url,rel:'noopener',text:'Source'}));document.querySelector('#counter').append(li)}}
+  document.querySelector('#foot').append(document.createTextNode(`Built ${d.built_at.slice(0,16).replace('T',' ')} UTC from the repository's candidate board and evidence ledger. Research only, not investment advice. `),h('a',{href:`https://github.com/ycremar/Asymmetrica/tree/main/research/${d.track}`,text:'Open the research files'}));
+}).catch(()=>{document.querySelector('#nav').append(nav(''));document.querySelector('#thesis').textContent='No published data for this track yet. Check the scheduled workflow.'});
+</script></html>

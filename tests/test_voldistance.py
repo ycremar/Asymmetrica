@@ -67,3 +67,17 @@ def test_score_gap_sign_and_reliability():
     assert "gap_vs_unconditional" not in table["unconditional"]
     bands = reliability(records, "analytic_year")
     assert sum(b["pairs"] for b in bands) == len(records)
+
+
+def test_open_origins_are_forecast_but_never_scored_or_trained_on():
+    closes = [100.0] * 5 + [100, 90, 100, 90, 100, 90]
+    closed = states(closes, lookback=3, horizon=4, stride=1)
+    opened = states(closes, lookback=3, horizon=4, stride=1, include_open=True)
+    assert opened[:len(closed)] == closed
+    assert [s.forward_drawdown for s in opened[len(closed):]] == [None] * 4
+    sample = [state(0, 0, .30), state(5, 0, .30),
+              State(20, 100.0, 100.0, 0.0, None, .01, .01, .01)]
+    records = compare(sample, [.2], horizon=10, min_train=2)
+    assert records[0].outcome is None
+    with pytest.raises(ValueError, match="unlabelled"):
+        score(records, block=2, draws=5)

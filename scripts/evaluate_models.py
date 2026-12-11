@@ -41,10 +41,12 @@ def main():
         p.error("close and cash columns cover different dates")
     days = [d for d, _ in series.rows]
     split = bisect_left(days, date.fromisoformat(args.test_start))
-    sample = states(series.closes, horizon=HORIZON, stride=args.stride)
+    sample = states(series.closes, horizon=HORIZON, stride=args.stride,
+                    include_open=True)
     records = compare(sample, THRESHOLDS, horizon=HORIZON)
     if args.unlock_test:
-        chosen = [r for r in records if r.index >= split]
+        chosen = [r for r in records
+                  if r.index >= split and r.outcome is not None]
         start, end = split, len(days) - 1
     else:
         chosen = [r for r in records if r.index + HORIZON < split]

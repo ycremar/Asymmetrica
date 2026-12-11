@@ -151,3 +151,19 @@ price series; point-in-time datasets for one further theme. The terminal
 (`scripts/build_drawdown.py`) uses the French proxy and shows the
 unconditional and drawdown-conditioned historical frequencies, labelled as
 frequencies, not forecasts.
+
+## Erratum and live dashboard (2026-12-11)
+
+The allocation backtest above set no weight for the final 252 sessions,
+because origins without a closed forward window were dropped before
+forecasting; the last weight was simply carried. `voldistance.states` now
+keeps those origins unlabelled (`include_open`), so they are forecast but
+never scored or trained on. For the V0 drawdown-conditioned rule the carried
+weight was already 1.0 in every affected month, so its logged test-period
+figures are unchanged. Brier scores are unaffected.
+
+`scripts/build_allocation.py` rebuilds the rule on each site build and
+publishes month-spaced growth curves and the rule's current market share to
+the Capital allocation dashboard. Returns per year on the dashboard use
+calendar time; the figures above use sessions divided by 252.
+

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asymmetrica | Capital allocation</title><link rel="stylesheet" href="viz.css">
+<main><div id="nav"></div><h1>Capital allocation</h1><p id="intro">Loading…</p>
+<div class="filters" role="group" aria-label="Period"><span>Period</span><button data-p="holdout" aria-pressed="true">Since 2000 (held-out test)</button><button data-p="full" aria-pressed="false">Full history</button></div>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h2>Growth of 1</h2><p>Value of 1 invested at the start of the period, on a log scale, sampled about monthly. The rule trails the market in long rallies and loses less in deep falls.</p><div id="legendGrowth"></div><div id="growth"></div><div id="growthTable"></div></section>
+<section class="card"><h2>Drawdown from the previous high</h2><p>How far each line sat below its own earlier peak. Month-spaced points, so the daily worst case in the tiles above is slightly deeper.</p><div id="legendDd"></div><div id="dd"></div></section>
+<section class="card"><h2>Share held in the market</h2><p>The rule's market weight at each monthly decision; the rest sits in Treasury bills.</p><div id="weight"></div></section>
+<section class="card"><h2>How to read this</h2><ul class="notes" id="notes"></ul></section>
+<small id="foot"></small></main>
+<script type="module">
+import {h,lines,legend,tableView,onResize,nav} from './viz.js';
+const color=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pc=(v,n=1)=>(v*100).toFixed(n)+'%',sg=(v,n=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(n)+'%';
+document.querySelector('#nav').append(nav('Capital allocation'));
+fetch('allocation.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
+  document.querySelector('#intro').textContent=`A fixed monthly rule: hold the market in full unless the drawdown model sees more risk of a ${d.barrier*100}% fall than usual, then cut the market share in proportion and hold Treasury bills. No leverage; ${d.cost*1e4} basis points charged per unit of turnover. Data to ${d.as_of}.`;
+  const C={Market:color('--s1'),Rule:color('--s2'),'Treasury bills':color('--muted')};
+  let period='holdout';
+  function render(){
+    const from=period==='holdout'?d.test_start:d.first,pts=d.points.filter(p=>p.date>=from),b=pts[0],dates=pts.map(p=>new Date(p.date+'T00:00:00Z'));
+    const lv=k=>pts.map(p=>p[k]/b[k]),S=d.summary[period],yrs=(dates[dates.length-1]-dates[0])/315576e5,cagr=k=>(pts[pts.length-1][k]/b[k])**(1/yrs)-1;
+    const [lo,hi]=S.alpha_annual_interval_90,clear=lo>0||hi<0;
+    const kpi=(label,value,sub,cls='kpi')=>h('div',{class:cls},h('div',{class:'label',text:label}),h('div',{class:'value',text:value}),h('div',{class:'sub',text:sub}));
+    document.querySelector('#kpis').replaceChildren(
+      kpi('Rule\'s market share now',pc(d.current_weight,0),`decision of ${d.current_weight_date}; research signal, not advice`,'kpi hero'),
+      kpi('Return per year',pc(cagr('rule')),`market ${pc(cagr('market'))}, bills ${pc(cagr('cash'))}`),
+      kpi('Worst drawdown',pc(S.strategy.max_drawdown,0),`market ${pc(S.market.max_drawdown,0)} (daily closes)`),
+      kpi('Alpha per year',sg(S.alpha_annual),`90% interval ${sg(lo)} to ${sg(hi)}: ${clear?'clear of zero':'not distinguishable from zero'}`),
+      kpi('Market beta',S.beta.toFixed(2),`Sharpe ${S.strategy.sharpe.toFixed(2)} against ${S.market.sharpe.toFixed(2)}`));
+    const mult=v=>(v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(0):v.toFixed(v<1?2:1))+'×';
+    const g=[['Market','market'],['Rule','rule'],['Treasury bills','cash']].map(([name,k])=>({name,color:C[name],values:lv(k)}));
+    lines(document.querySelector('#growth'),dates,g,{log:true,fmt:mult,tipFmt:v=>v.toFixed(2)+'×',label:'Growth of 1 for market, rule and Treasury bills'});
+    const under=v=>{let peak=-Infinity;return v.map(x=>{peak=Math.max(peak,x);return x/peak-1})};
+    const u=g.slice(0,2).map(x=>({...x,values:under(x.values)}));
+    lines(document.querySelector('#dd'),dates,u,{height:220,reserve:true,max:0,baseline:0,fmt:v=>(v*100).toFixed(0)+'%',tipFmt:v=>(v*100).toFixed(1)+'%',label:'Drawdown for market and rule'});
+    lines(document.querySelector('#weight'),dates,[{name:'Market share',color:C.Market,values:pts.map(p=>p.weight)}],{height:180,reserve:true,min:0,max:1,step:true,baseline:0,fmt:v=>(v*100).toFixed(0)+'%',label:'Market share held by the rule'});
+    const yearly=pts.filter((p,i)=>i===pts.length-1||p.date.slice(0,4)!==pts[i+1].date.slice(0,4));
+    document.querySelector('#growthTable').replaceChildren(tableView(['Year end','Market','Rule','Treasury bills','Market share'],yearly.map(p=>[p.date,(p.market/b.market).toFixed(2)+'×',(p.rule/b.rule).toFixed(2)+'×',(p.cash/b.cash).toFixed(2)+'×',pc(p.weight,0)])));
+    document.querySelector('#notes').replaceChildren(...[
+      ['What it shows.',period==='holdout'?'This period was held out when the rule was specified, so it is the fairer test.':'The full history includes the years used to design the rule, so it flatters the result; the gain comes largely from 1929 to 1942.'],
+      ['Verdict.',clear?'Over this period the rule\'s excess return is distinguishable from zero.':'Over this period the rule gave a smoother ride, not a higher return: its excess return is not distinguishable from zero.'],
+      ['What the series is.','A total-return index of the whole US stock market from the Kenneth French Data Library, published several weeks late. It is a proxy for the S&P 500, not the index itself.'],
+      ['Limits.','One rule, one market, no taxes. Before 1952 the exchange also traded on Saturdays, so early "12-month" windows are a little shorter.']].map(([a,t])=>h('li',{},h('b',{text:a+' '}),document.createTextNode(t))));
+  }
+  document.querySelector('#legendGrowth').append(legend(Object.entries(C).map(([name,color])=>({name,color,line:true}))));
+  document.querySelector('#legendDd').append(legend(Object.entries(C).slice(0,2).map(([name,color])=>({name,color,line:true}))));
+  for(const b of document.querySelectorAll('.filters button'))b.addEventListener('click',()=>{period=b.dataset.p;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+  render();onResize(render);
+  document.querySelector('#foot').append(document.createTextNode(`Rebuilt ${d.retrieved_at.slice(0,16).replace('T',' ')} UTC. Source: `),h('a',{href:d.source_url,rel:'noopener',text:d.source}),document.createTextNode('. Research only, not investment advice. '),h('a',{href:'https://github.com/ycremar/Asymmetrica/blob/main/docs/drawdown-methodology.md',text:'Method and test log'}));
+}).catch(()=>{document.querySelector('#intro').textContent='No published backtest yet. Check the scheduled workflow.'});
+</script></html>

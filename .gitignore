@@ -16,3 +16,5 @@ reports/private/
 site/snapshot.json
 .market-cache/
 site/drawdown.json
+site/research-*.json
+site/allocation.json

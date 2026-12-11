@@ -1,0 +1,39 @@
+:root{color-scheme:dark;--page:#101d2b;--surface:#172a3b;--border:#304556;--grid:#263a4c;--axis:#48607a;--text:#edf4f2;--text2:#a9bdc9;--link:#5ee0b1;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--muted:#7f93a3;--track:#1d3d60;--good:#0aac23;--serious:#f18a59}
+body{background:var(--page);color:var(--text);font:16px system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:28px}
+a{color:var(--link)}h1{font-size:32px;margin:8px 0}h2{font-size:20px;margin:0 0 4px}p,small{color:var(--text2)}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-bottom:18px}
+nav a[aria-current]{color:var(--text);text-decoration:none;font-weight:600}
+section{margin:28px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:14px 0}
+.card>p{margin:0 0 14px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.kpi .label{font-size:13px;color:var(--text2)}.kpi .value{font-size:30px;font-weight:600;margin:6px 0 2px}.kpi .sub{font-size:13px;color:var(--text2)}
+.kpi.hero .value{font-size:52px}
+.filters{display:flex;gap:8px;align-items:center;margin:18px 0 0;font-size:14px;color:var(--text2)}
+.filters button{background:transparent;color:var(--text2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--surface);color:var(--text);border-color:var(--axis);font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2);margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.line{height:2px;width:16px;border-radius:1px;vertical-align:4px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--text2);font-size:12px;font-variant-numeric:tabular-nums}
+svg text.strong{fill:var(--text)}
+.bars{display:grid;grid-template-columns:minmax(96px,230px) 1fr;row-gap:8px;column-gap:12px;align-items:center;font-size:14px}
+.bars .name{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bars .name span{color:var(--text2)}
+.bars .plot{position:relative;height:18px;margin-right:68px;outline:none;border-radius:4px}
+.bars .plot:hover .bar,.bars .plot:focus-visible .bar{filter:brightness(1.25)}
+.bars .plot:focus-visible{box-shadow:0 0 0 2px var(--axis)}
+.bars .bar{position:absolute;top:1px;height:16px;background:var(--s1)}
+.bars .zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--axis)}
+.bars .val{position:absolute;top:0;line-height:18px;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--text2);font-weight:500;font-size:13px}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--text2)}
+.status{white-space:nowrap}.status i{font-style:normal;margin-right:6px}
+.status.advance i{color:var(--good)}.status.downgrade i{color:var(--serious)}.status.monitor i{color:var(--muted)}
+.meter{display:inline-flex;gap:2px;vertical-align:middle;margin-right:8px}.meter b{width:12px;height:8px;background:var(--track);border-radius:2px}.meter b.on{background:var(--s1)}
+.tip{position:fixed;pointer-events:none;background:#0b1622;border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text2);z-index:9;max-width:280px;display:none}
+.tip b{color:var(--text);font-weight:600}.tip .t{margin-bottom:4px}.tip i{display:inline-block;width:12px;height:2px;margin-right:6px;vertical-align:4px}
+ul.notes{margin:0;padding-left:18px;color:var(--text2);font-size:14px}ul.notes li{margin:8px 0}ul.notes b{color:var(--text);font-weight:600}

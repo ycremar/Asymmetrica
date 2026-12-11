@@ -37,7 +37,7 @@ class State:
     anchor: float
     close: float
     current_drawdown: float
-    forward_drawdown: float
+    forward_drawdown: float | None  # None: forward window not yet closed
     vol_long: float     # per-session, all returns up to the origin
     vol_year: float     # per-session, trailing 252 returns
     vol_quarter: float  # per-session, trailing 63 returns
@@ -53,11 +53,13 @@ class State:
 
 
 def states(closes: Sequence[float], lookback: int = 252, horizon: int = 252,
-           stride: int = 21) -> list[State]:
+           stride: int = 21, include_open: bool = False) -> list[State]:
     """Origins as in `drawdown.observations`, plus trailing volatilities.
 
     Volatility is the root mean square of log returns (zero-mean), using
-    only returns up to and including the origin session.
+    only returns up to and including the origin session. With
+    `include_open`, origins whose forward window has not closed are kept,
+    with no label, so that they can be forecast but never scored or trained on.
     """
     if min(lookback, horizon, stride) < 1:
         raise ValueError("window sizes must be positive")
@@ -74,11 +76,13 @@ def states(closes: Sequence[float], lookback: int = 252, horizon: int = 252,
         return sqrt((squares[i] - squares[start]) / (i - start))
 
     out = []
-    for i in range(lookback - 1, len(closes) - horizon, stride):
+    last = len(closes) if include_open else len(closes) - horizon
+    for i in range(lookback - 1, last, stride):
         anchor = max(closes[i-lookback+1:i+1])
+        closed = i + horizon < len(closes)
         out.append(State(
             i, anchor, closes[i], 1 - closes[i] / anchor,
-            1 - min(closes[i:i+horizon+1]) / anchor,
+            1 - min(closes[i:i+horizon+1]) / anchor if closed else None,
             vol(i, i), vol(i, 252), vol(i, 63)))
     return out
 
@@ -100,7 +104,7 @@ def analytic(z: float) -> float:
 class Record:
     index: int
     threshold: float
-    outcome: int
+    outcome: int | None  # None for an origin whose window is still open
     probabilities: dict
 
 
@@ -164,8 +168,9 @@ def compare(sample: Sequence[State], thresholds: Sequence[float],
                             h += cell[1]
                 p[f"calibrated_{k}"] = (h / n if n >= min_pairs
                                         else p[f"analytic_{k}"])
-            out.append(Record(origin.index, d,
-                              int(origin.forward_drawdown + EPS >= d), p))
+            out.append(Record(
+                origin.index, d, None if origin.forward_drawdown is None
+                else int(origin.forward_drawdown + EPS >= d), p))
     return out
 
 
@@ -216,6 +221,8 @@ def score(records: Sequence[Record], block: int, draws: int = 1000,
 
     if not records:
         raise ValueError("nothing to score")
+    if any(r.outcome is None for r in records):
+        raise ValueError("unlabelled records cannot be scored")
     return {"pooled": table(records),
             "by_threshold": {d: table([r for r in records if r.threshold == d])
                              for d in sorted({r.threshold for r in records})}}
