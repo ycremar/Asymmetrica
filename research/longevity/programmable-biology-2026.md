@@ -72,3 +72,7 @@ Verification pass over `evidence.csv` and the named scientific items. A web-fetc
 ### Full-read pass (2026-12-11, later the same day)
 
 arxiv.org was opened directly. The aptamer preprint (arXiv 2610.24806) was read in full and both ledger rows are now `verified-primary`: 4,405 sequenced constructs, and a round-3 hit rate of 42.1% (131/311) on alpha-thrombin only. The AutoDNA preprint (arXiv 2507.02379v1) was read in full: it states a 3-fold throughput gain in multi-user scheduling and more than 9,300 hardware steps, so the 11,000-operation figure depends on the Nature version. nature.com could not be opened (its sign-in host is not allowed) and sec.gov refuses clients that do not declare a contact address, so every other `primary-extract` row is unchanged.
+
+### SEC filing check (2026-12-11)
+
+sec.gov was opened directly with `scripts/check_sec_sources.py`. All 5 ledger rows that cite a sec.gov filing were confirmed against the filing text and are now `verified-primary`; no figure was contradicted. This was a targeted check of each cited figure and its surrounding passage, not a cover-to-cover read. The Agilent guidance midpoint is our arithmetic on the printed 5.0%-7.0% core range. The Thermo Fisher release gives no guidance, and the Repligen release has no order-intake or product-line growth figures, so those caveat details still rest on call coverage. Each row's caveat records what was confirmed and what is not in the filing.

@@ -24,4 +24,4 @@ This folder is the active research context. Read all three files before updating
 - `contradicted`: the primary source gives a different figure.
 - `not-found` / `unverified`: nothing located, or not yet checked.
 
-Only the two aptamer rows are fully verified. sec.gov refuses clients that do not declare a contact address, and nature.com and issuer sites were not reachable from the research session.
+The two aptamer rows were read in full. The five rows that cite a sec.gov filing are `verified-primary` as of 2026-12-11: `scripts/check_sec_sources.py` opened each filing, and each figure and the passage around it was then checked by hand; each caveat says what was confirmed and what is not in the filing. This was a targeted check of the cited figures, not a cover-to-cover read. nature.com and issuer sites were not reachable from the research session, so the other rows are unchanged.

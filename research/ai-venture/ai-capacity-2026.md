@@ -120,3 +120,7 @@ Next tests from `analysis.md`:
 - Grid. PJM filed a Fast Energization Process for large loads at FERC on November 16 ([PJM filings chart](https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2026/20261118/20261118-item-06c---2-november-16-large-load-and-co-located-load-filings-chart.pdf)); these are proposals. FERC's June show-cause orders to grid operators are in progress and no final large-load rule was found. Inference: interconnection reform is a 2027+ risk to the on-site power thesis, not a present reversal. AAOI's power-related US delay is a small sign that power scarcity also constrains suppliers.
 
 Not covered in this update: SECO, Schaeffler, Soitec and the laboratory-automation names (DHR, A, TMO, BRKR, WAT); AutoDNA was not re-checked.
+
+### SEC filing check (2026-12-11)
+
+sec.gov was opened directly with `scripts/check_sec_sources.py`. All 24 ledger rows that cite a sec.gov filing were confirmed against the filing text and are now `verified-primary`; no figure was contradicted. This was a targeted check of each cited figure and its surrounding passage, not a cover-to-cover read. Three rows needed a manual read because the script's text match could not settle them: the TER and BE guidance midpoints are our arithmetic on printed ranges, and BE operating cash flow is printed in thousands as (27,147). Each row's caveat records what was confirmed and what is not in the filing.
