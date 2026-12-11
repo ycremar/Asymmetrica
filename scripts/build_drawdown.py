@@ -38,6 +38,19 @@ def distribution(sample, current=None, bandwidth=.05):
             "shares": [c / len(depths) for c in counts]}
 
 
+DEPTHS = [i / 100 for i in range(61)]  # 0%, 1%, ... 60%
+
+
+def exceedance(sample, current=None, bandwidth=.05):
+    """Share of dates whose deepest drawdown reached at least each depth."""
+    depths = [o.forward_drawdown for o in sample if current is None
+              or abs(o.current_drawdown - current) <= bandwidth]
+    if not depths:
+        return None
+    return [sum(depth + 1e-12 >= d for depth in depths) / len(depths)
+            for d in DEPTHS]
+
+
 def build():
     _, text = download()
     series = parse_closes({"date": str(d), "close": repr(v)}
@@ -63,6 +76,11 @@ def build():
             "edges": EDGES,
             "all": distribution(sample),
             "similar": distribution(sample, r["current_drawdown"]),
+        },
+        "exceedance": {
+            "depths": DEPTHS,
+            "all": exceedance(sample),
+            "similar": exceedance(sample, r["current_drawdown"]),
         },
         "barriers": [{
             "threshold": d,
