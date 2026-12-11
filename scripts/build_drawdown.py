@@ -1,37 +1,39 @@
 """Publish unvalidated V0 historical barrier-touch frequencies for the site.
 
-Index history is fetched at build time and used only to derive frequencies;
-no price history is written to the site. On any failure the last published
+The series is the Kenneth French Data Library daily US market return
+(1926 onward), compounded into a total-return index: a proxy for, not a copy
+of, the S&P 500, published with a lag of several weeks. It is fetched at
+build time and used only to derive frequencies; no history is written to
+the site. On any failure the last published
 file is reused, and if there is none the monitor stays NA.
 """
-import csv
-import io
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from asymmetrica.data import parse_closes  # noqa: E402
 from drawdown_baseline import THRESHOLDS, report  # noqa: E402
-from providers import FRED_PAGE, request  # noqa: E402
+from fetch_french import LIBRARY, download, market_index  # noqa: E402
 
-SERIES = "SP500"
+SERIES = "FF_MKT"
 CACHE = Path(".market-cache/drawdown.json")
 TARGET = Path("site/drawdown.json")
 
 
 def build():
-    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?" + urlencode(
-        dict(id=SERIES))
-    series = parse_closes(csv.DictReader(io.StringIO(
-        request(url, headers={}, timeout=90))))
+    _, text = download()
+    series = parse_closes({"date": str(d), "close": repr(v)}
+                          for d, v, _ in market_index(text))
     r = report(series)
+    conditional = r["conditional"] or {}
+    intervals = r["conditional_interval_90"] or {}
     return {
         "status": "unvalidated_historical_frequency",
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
-        "series": SERIES, "source": "FRED", "source_url": FRED_PAGE + SERIES,
+        "series": SERIES, "source": "Kenneth R. French Data Library",
+        "source_url": LIBRARY,
         "as_of": r["as_of"],
         "window": [r["coverage"]["first"], r["coverage"]["last"]],
         "sessions": r["coverage"]["sessions"],
@@ -39,10 +41,13 @@ def build():
         "approx_independent_windows": r["approx_independent_windows"],
         "anchor_type": r["anchor_type"],
         "current_drawdown": r["current_drawdown"],
+        "conditional_sample_count": r["conditional_sample_count"],
         "barriers": [{
             "threshold": d,
             "frequency": r["unconditional"][d],
             "interval_90": r["unconditional_interval_90"][d],
+            "conditional_frequency": conditional.get(d),
+            "conditional_interval_90": intervals.get(d),
             "already_breached": d in r["already_breached"],
         } for d in THRESHOLDS],
     }
