@@ -1,0 +1,12 @@
+event_period,entity,metric,value,unit,evidence_stage,verification,source_url,caveat
+2026-09,ART,agent search scale,950,agents,E1,unverified,,Approximate; function uncertain
+2026-09,AI BioDesign,program commitment,95,USD million,E3,unverified,,Five years
+2026-10,Biohub,initiative commitments,1.8,USD billion,E3,unverified,,Includes noncash and existing resources
+2026-10,Pinal,reported protein product titer ratio,1.7,ratio,E2,unverified,,Specific experimental task
+2026-10,Aptamer study,experimental constructs,4400,constructs,E2,unverified,,Preprint
+2026-10,Aptamer study,third round hit rate,42.1,percent,E2,unverified,,One target
+2026-11,AutoDNA,instrument types,20,count,E2,unverified,https://www.nature.com/articles/s41586-026-11228-6,Reported lower bound
+2026-11,AutoDNA,operations,11000,count,E2,unverified,https://www.nature.com/articles/s41586-026-11228-6,Reported lower bound
+2026-11,AutoDNA,concurrent execution speedup,3.2,ratio,E2,unverified,https://www.nature.com/articles/s41586-026-11228-6,Task-specific
+2026-11,DHR,internal experiment time reduction,83,percent,E3,unverified,,Maximum reported internal result
+2026-11,DHR,internal operation steps reduction,68,percent,E3,unverified,,Maximum reported internal result
