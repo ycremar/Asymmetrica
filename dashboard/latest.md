@@ -1,24 +1,13 @@
-# Asymmetrica | Daily intelligence
+# Asymmetrica | Dashboard guide
 
-**Status: awaiting first verified data collection.**
+[Open the terminal](https://ycremar.github.io/Asymmetrica/) · [Daily Markdown artifacts](https://github.com/ycremar/Asymmetrica/actions/workflows/dashboard.yml)
 
-| Market / risk signal | Latest | Observation date |
-|---|---:|---|
-| S&P 500 | NA | — |
-| Nasdaq Composite | NA | — |
-| VIX | NA | — |
-| 10Y Treasury | NA | — |
-| 10Y real yield | NA | — |
-| High-yield OAS | NA | — |
-| SOFR − IORB | NA | — |
-| Bank reserves | NA | — |
+Check each tile's observation date. The weekday workflow publishes the Markdown file as a run artifact. This repository page records the latest reviewed research.
 
-## Drawdown monitor
+## December 19, 2026
 
-Fixed 2026 anchor: not verified. 12-month barrier probabilities (15%, 20%, 25%, 30%, 35%, 40%, 50%): NA — model not calibrated.
+- [Drawdown experiment](../docs/drawdown-methodology.md) · The rebased model remains exploratory. At the October 30 proxy depth, 122 of 886 similar historical starts reached a 20% drawdown in the next 252 sessions. The corresponding count since 2000 is 30 of 226.
+- [AI Venture](../research/ai-venture/2026-12-19.md) · Jabil moves to diligence. AAOI's expansion depends on substantial new capital.
+- [Biotech](../research/longevity/2026-12-19.md) · Compare Danaher, Repligen and Maravai on cash after equipment purchases and stress-test the BioLife consideration.
 
-## Research radar
-
-[AI Venture](../research/ai-venture/README.md) · [Longevity](../research/longevity/README.md) · [Methodology](../docs/drawdown-methodology.md)
-
-No verified daily catalysts have been collected.
+The French total-return proxy has a publication lag. A verified fixed 2026 S&P 500 anchor and calibrated live probabilities remain open.

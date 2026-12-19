@@ -124,3 +124,7 @@ Not covered in this update: SECO, Schaeffler, Soitec and the laboratory-automati
 ### SEC filing check (2026-12-11)
 
 sec.gov was opened directly with `scripts/check_sec_sources.py`. All 24 ledger rows that cite a sec.gov filing were confirmed against the filing text and are now `verified-primary`; no figure was contradicted. This was a targeted check of each cited figure and its surrounding passage, not a cover-to-cover read. Three rows needed a manual read because the script's text match could not settle them: the TER and BE guidance midpoints are our arithmetic on printed ranges, and BE operating cash flow is printed in thousands as (27,147). Each row's caveat records what was confirmed and what is not in the filing.
+
+## 2026-12-19 · Capacity funding and customer concentration
+
+JBL advances to diligence. Keep CRDO and BE under review. AAOI moves back to monitor for low-capital reuse given expansion payments and equity funding. [Review, counterevidence and next tests](2026-12-19.md).

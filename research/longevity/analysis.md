@@ -46,3 +46,7 @@ Source-verification pass plus Oct–Dec 2026 earnings. Judgments are qualitative
 Scientific-claim verification did not alter the qualitative science read in the prior revision: ART confirmed as early/uncertain (and shown non-reproducible in one review); Pinal, STV RNA vehicles and aptamer loops confirmed as academic feedback-loop evidence, not commercial manufacturing demand; AutoDNA confirmed as orchestration (speedup corrected to ~3x, framed as scheduling throughput), not proven ROI; Biohub/AI BioDesign confirmed as institutional demand signals, not supplier purchase orders.
 
 Standing counterevidence to the whole thesis: NIH/academic funding contraction (CR at FY26 levels through 2026-12-11, FY27 unresolved, proposed ~$5B cut, 15% indirect-cost cap) continues to pressure instrument/characterization demand (visible in BRKR), and AI-driven efficiency (fewer steps/experiments per project, lower RNA payload per patient) could offset the measurement-intensity tailwind. Pharma/biotech bioprocessing recovery (DHR, RGEN orders) is the current offset.
+
+## 2026-12-19 · Cash conversion and the BioLife hurdle
+
+Keep DHR and RGEN in diligence for different reasons. Check recurring cash generation at DHR and the post-close return on consideration at RGEN. Monitor MRVI for dilution and debt service. [Review, counterevidence and next tests](2026-12-19.md).

@@ -30,6 +30,12 @@ def _rate(pool: Sequence[Observation], threshold: float) -> float:
     return sum(s.forward_drawdown + EPS >= threshold for s in pool) / len(pool)
 
 
+def risk_sets(train, current, threshold, bandwidth=.05):
+    """Eligible and matched origins for a future-only touch of one barrier."""
+    pool = [s for s in train if s.current_drawdown + EPS < threshold]
+    return pool, [s for s in pool if abs(s.current_drawdown-current) <= bandwidth]
+
+
 def walk_forward(sample: Sequence[Observation], thresholds: Sequence[float],
                  horizon: int = 252, bandwidth: float = 0.05,
                  min_train: int = 24, min_matches: int = 5) -> list[Forecast]:
@@ -48,11 +54,9 @@ def walk_forward(sample: Sequence[Observation], thresholds: Sequence[float],
         for d in sorted(set(thresholds)):
             if origin.current_drawdown + EPS >= d:
                 continue
-            pool = [s for s in train if s.current_drawdown + EPS < d]
+            pool, near = risk_sets(train, origin.current_drawdown, d, bandwidth)
             if len(pool) < min_train:
                 continue
-            near = [s for s in pool if abs(
-                s.current_drawdown - origin.current_drawdown) <= bandwidth]
             out.append(Forecast(
                 origin.index, d, _rate(pool, d),
                 _rate(near, d) if len(near) >= min_matches else None,

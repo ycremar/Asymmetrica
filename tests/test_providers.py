@@ -74,3 +74,17 @@ def test_observe_keeps_stale_value_when_nothing_newer(monkeypatch):
     assert providers.observe("SOFR", log=lambda _: None)[0] == ("2026-04-24", 1.0)
     monkeypatch.setattr(providers, "providers", lambda series: iter([]))
     assert providers.observe("SOFR") is None
+
+
+def test_fred_table_includes_deferred_rows_and_ignores_missing():
+    text = """<th scope="row" class="pe-5">2026-12-07</th>
+    <td class="pe-5">4.21</td>
+    <div id="extra-rows">
+    #2026-12-08|-0.315
+    #2026-12-09|.
+    #2099-12-10|123
+    </div>"""
+    assert providers.parse_fred_table(text.split("<div")[0]) == ("2026-12-07", 4.21)
+    assert providers.parse_fred_table(text) == ("2026-12-08", -0.315)
+    with pytest.raises(ValueError):
+        providers.parse_fred_table("Provider unavailable")

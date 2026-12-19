@@ -1,0 +1,5 @@
+entity,reported,period_end,months,revenue,cfo,ppe,prior_revenue,prior_cfo,prior_ppe,next_test,source_url
+JBL,2026-12-16,2026-11-30,3,12546,609,185,8305,323,95,Check segment margin and component pass-through.,https://investors.jabil.com/news/news-details/2026/Jabil-Posts-First-Quarter-Results/default.aspx
+CRDO,2026-12-02,2026-10-31,6,1019.192,242.96,38.184,491.101,115.833,26.009,Track end-customer concentration and receivables.,https://www.sec.gov/Archives/edgar/data/1807794/000162828026076748/crdo-20261031.htm
+BE,2026-10-22,2026-09-30,9,3052.256,272.895,231.31,1246.311,-304.124,33.805,Test collections as vendor payments normalize.,https://www.sec.gov/Archives/edgar/data/1664703/000162828026066931/be-20260930.htm
+AAOI,2026-11-05,2026-09-30,9,612.942,-76.653,702.149,321.441,-144.851,104.113,Track equipment advances and equity issuance.,https://www.sec.gov/Archives/edgar/data/1158114/000143774926035282/aaoi20260930_10q.htm

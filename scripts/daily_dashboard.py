@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
+from supplier_cash import comparison
 
 SERIES = {
     "SP500": ("S&P 500", "points"),
@@ -43,6 +44,15 @@ def main():
               "", "## Research radar", "",
               "[AI Venture](../research/ai-venture/README.md) · [Longevity](../research/longevity/README.md)",
               "", "Daily news, prediction markets and earnings revisions are not yet automated."]
+    lines += ["", "### Supplier cash review · December 19, 2026", "",
+              "Operating cash flow less gross cash PP&E purchases, USD millions.",
+              "Compare with the corresponding prior-year period for each issuer.", "",
+              "| Issuer | Months | Period end | Cash | Margin | YoY change |",
+              "|---|---:|---|---:|---:|---:|"]
+    for r in comparison():
+        lines.append(f"| [{r['entity']}]({r['source_url']}) | {r['months']} | "
+                     f"{r['period_end']} | {r['cash']:,.2f} | {r['margin']:.2f}% | "
+                     f"{r['change_pp']:+.2f} pp |")
     target = Path("dashboard/latest.md")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines)+"\n", encoding="utf-8")

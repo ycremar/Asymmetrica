@@ -32,3 +32,32 @@ def test_exceedance_is_share_reaching_each_depth():
     assert all(a >= b for a, b in zip(curve, curve[1:]))
     assert exceedance(sample, current=.02, bandwidth=.05)[-1] == 0
     assert exceedance(sample, current=.9, bandwidth=.01) is None
+
+
+def test_scenario_matches_future_only_backtest_and_suppresses_thin_samples():
+    from asymmetrica.evaluation import walk_forward
+    from build_drawdown import scenario
+    sample = [Observation(i, 100, .17, .22 if i < 6 else .19) for i in range(24)]
+    sample.append(Observation(24, 100, .2, .25))
+    first, second = scenario(sample, .18)["rows"][:2]
+    assert first["breached"] and "matched" not in first
+    prediction = walk_forward(sample + [Observation(25, 100, .18, .3)], [.2], horizon=1)[0]
+    assert second["matched"] == prediction.conditional == .25
+    assert second["matches"] == second["eligible"] == 24
+    assert second["hits"] == 6
+    assert abs(second["further_loss"] - .02/.82) < 1e-10
+    thin = scenario(sample, .01)["rows"][1]
+    assert thin["matched"] is None and thin["base"] == .25
+
+
+def test_cached_drawdown_is_labelled(monkeypatch, tmp_path):
+    import json
+    import build_drawdown as builder
+    cache, target = tmp_path/"cache", tmp_path/"out"
+    monkeypatch.setattr(builder, "CACHE", cache)
+    monkeypatch.setattr(builder, "TARGET", target)
+    monkeypatch.setattr(builder, "build", lambda: 1/0)
+    cache.write_text('{"as_of":"2026-10-30"}')
+    builder.main()
+    assert json.loads(target.read_text()) == {"cached": True, "as_of": "2026-10-30"}
+    assert "cached" not in cache.read_text()

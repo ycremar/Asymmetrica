@@ -17,6 +17,8 @@ A technological breakthrough alone is not an investment recommendation.
 
 ## Active research
 
+- [2026-12-19 · Capacity funding and customer concentration](2026-12-19.md) · [Cash inputs](cash-2026-12.csv)
+
 - [AI capacity research — August–December 2026](ai-capacity-2026.md)
 
 - [Analytical framework and decision log](analysis.md)

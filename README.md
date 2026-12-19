@@ -4,11 +4,17 @@
 
 **Asymmetric by design.**
 
-[Daily dashboard](dashboard/latest.md) · [Dashboard setup](dashboard/README.md) · [Research roadmap](docs/roadmap.md)
+[Live terminal](https://ycremar.github.io/Asymmetrica/) · [Dashboard notes](dashboard/latest.md) · [Dashboard setup](dashboard/README.md) · [Research roadmap](docs/roadmap.md)
 
 An evidence-driven investment research laboratory spanning frontier technology, macroeconomic intelligence, probabilistic risk modeling and capital allocation.
 
 [Research archive](research/archive/README.md)
+
+## December 19 review
+
+- [Future touches and distribution scores](docs/drawdown-methodology.md#2026-12-19--future-only-rates-and-a-distribution-experiment)
+- [AI Venture · Capacity funding and customer concentration](research/ai-venture/2026-12-19.md)
+- [Biotech · Cash conversion and the BioLife hurdle](research/longevity/2026-12-19.md)
 
 ## Research tracks
 

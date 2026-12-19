@@ -35,14 +35,14 @@ wins; a stale or failing feed falls through to the next one.
 
 | Tile | Primary | Fallback |
 |---|---|---|
-| S&P 500 | FRED (SP500) | — |
+| S&P 500 | FRED (SP500) | FRED table |
 | Nasdaq Composite | Nasdaq historical quotes | FRED (NASDAQCOM) |
 | VIX | Cboe VIX history CSV | FRED (VIXCLS) |
 | 10Y Treasury, 10Y real yield | US Treasury XML | FRED |
-| High-yield OAS | FRED (BAMLH0A0HYM2) | — |
+| High-yield OAS | FRED (BAMLH0A0HYM2) | FRED table |
 | SOFR | New York Fed | FRED |
 | IORB, bank reserves | Federal Reserve Board DDP | FRED |
-| Financial conditions | FRED (NFCI) | Chicago Fed CSV (seen stale) |
+| Financial conditions | FRED (NFCI) | FRED table, then Chicago Fed CSV (seen stale) |
 
 FRED drops requests with a browser-style User-Agent and answers in about ten
 seconds; adapters use the default client agent and a long timeout. Setting a
