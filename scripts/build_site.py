@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from daily_dashboard import SERIES
+from supplier_cash import comparison
 from providers import age_days as age, is_fresh, observe
 
 CACHE = Path(".market-cache/last-good.json")
@@ -56,7 +57,7 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(dict(
         retrieved_at=datetime.now(timezone.utc).isoformat(), status=status,
-        metrics=metrics), allow_nan=False), encoding="utf-8")
+        metrics=metrics, suppliers=comparison()), allow_nan=False), encoding="utf-8")
     print(f"Published {count}/{len(metrics)} observations (including cached values)")
 
 

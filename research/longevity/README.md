@@ -9,6 +9,8 @@ Require a dated primary-source trail and explicit thesis falsification criteria.
 
 ## Active research
 
+- [2026-12-19 · Cash conversion and the BioLife hurdle](2026-12-19.md) · [Cash inputs](cash-2026-12.csv)
+
 - [Programmable biology research — August–December 2026](programmable-biology-2026.md)
 
 - [Analytical framework and decision log](analysis.md)

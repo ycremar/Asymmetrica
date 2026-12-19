@@ -63,3 +63,7 @@ Judgment changes and why:
 No downgrades. The CRDO concentration and NOVT margin items rest on secondary sources and do not change a judgment until confirmed in filings.
 
 TOTO note (qualitative): for AAOI and BE "scarce supply" and "material earnings impact" are supported by reported figures; "limited incremental capital" is not (AAOI is adding capacity; BE is consuming working capital). "Market expectations" was not assessed — no valuation work was done in this revision.
+
+## 2026-12-19 · Capacity funding and customer concentration
+
+JBL advances to diligence. Keep CRDO and BE under review. AAOI moves back to monitor for low-capital reuse given expansion payments and equity funding. [Review, counterevidence and next tests](2026-12-19.md).

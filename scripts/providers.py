@@ -12,6 +12,7 @@ import csv
 import io
 import json
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from math import isfinite
@@ -183,6 +184,20 @@ def fred_csv(series):
             "FRED", FRED_PAGE + series)
 
 
+def parse_fred_table(text):
+    """FRED table data pages use both visible cells and deferred data rows."""
+    cells = re.findall(
+        r'<th\b[^>]*>\s*(\d{4}-\d\d-\d\d)\s*</th>\s*<td\b[^>]*>([^<]+)</td>',
+        text, re.I)
+    deferred = re.findall(r'^\s*#(\d{4}-\d\d-\d\d)\|([^\s<]+)', text, re.M)
+    return latest(cells + deferred)
+
+
+def fred_table(series):
+    url = "https://fred.stlouisfed.org/data/" + series + ".txt"
+    return parse_fred_table(request(url, headers={}, timeout=30)), "FRED table", url
+
+
 DIRECT = {
     "NASDAQCOM": nasdaq_composite,
     "VIXCLS": cboe_vix,
@@ -205,6 +220,8 @@ def providers(series):
     if os.environ.get("FRED_API_KEY"):
         yield lambda: fred_api(series)
     yield lambda: fred_csv(series)
+    if series in {"SP500", "NFCI", "BAMLH0A0HYM2"}:
+        yield lambda: fred_table(series)
     if series in LAST_RESORT:
         yield LAST_RESORT[series]
 

@@ -76,3 +76,7 @@ arxiv.org was opened directly. The aptamer preprint (arXiv 2610.24806) was read 
 ### SEC filing check (2026-12-11)
 
 sec.gov was opened directly with `scripts/check_sec_sources.py`. All 5 ledger rows that cite a sec.gov filing were confirmed against the filing text and are now `verified-primary`; no figure was contradicted. This was a targeted check of each cited figure and its surrounding passage, not a cover-to-cover read. The Agilent guidance midpoint is our arithmetic on the printed 5.0%-7.0% core range. The Thermo Fisher release gives no guidance, and the Repligen release has no order-intake or product-line growth figures, so those caveat details still rest on call coverage. Each row's caveat records what was confirmed and what is not in the filing.
+
+## 2026-12-19 · Cash conversion and the BioLife hurdle
+
+Keep DHR and RGEN in diligence for different reasons. Check recurring cash generation at DHR and the post-close return on consideration at RGEN. Monitor MRVI for dilution and debt service. [Review, counterevidence and next tests](2026-12-19.md).

@@ -146,8 +146,69 @@ pre-declared specification and should be judged mainly on data after
 
 ## Open tasks
 
-A verified fixed 2026 anchor; CRPS; a check of V0 against a licensed S&P 500
+A verified fixed 2026 anchor; a check of V0 against a licensed S&P 500
 price series; point-in-time datasets for one further theme. The terminal
 (`scripts/build_drawdown.py`) uses the French proxy and shows the
 unconditional and drawdown-conditioned historical frequencies, labelled as
 frequencies, not forecasts.
+
+## 2026-12-19 · Future-only rates and a distribution experiment
+
+### Which dates are at risk?
+
+The terminal now separates two questions. For the **future touches** panel,
+each barrier d has its own eligible history. Remove starts at or beyond d,
+then match on initial depth within ±5 percentage points. This uses the same
+risk sets as the V0 walk-forward Brier evaluation. The UI leaves a thin
+matched rate blank where the scoring code would fall back to the base rate.
+From a drawdown c the additional loss to the fixed barrier is (d−c)/(1−c).
+Changing the starting depth or the history filter affects only this panel.
+
+The **historical depth** charts retain the starting close, even when it
+already satisfies a barrier. They describe one consistent distribution.
+Their intervals belong to that distribution alone. On the October 2026
+vintage, 371 of 1,232 starts reached 20% including time zero (30.1%).
+Excluding 130 starts already there gives 241/1,102 (21.9%). Among starts
+near the last proxy drawdown of 3.34%, the future-only figure is 122/886
+(13.8%), or 30/226 (13.3%) restricting origins to 2000 onward. Overlapping
+windows and shared crises limit the effective sample. These are estimates
+for a lagged total-return proxy with a trailing high fixed at each origin.
+
+### Can a model use the exact starting depth within a band?
+
+For each historical pair of starting depth c and deepest depth y, the
+additional fractional loss from that close is (y−c)/(1−c). At a new start
+x, replay it as x + (1−x)(y−c)/(1−c). This preserves the known minimum
+possible depth x. The reference uses max(x,y), a floored version of the
+historical V0 distribution. Both use the same ±5 point matches or the full
+pool below five matches. This comparator differs from threshold-specific
+V0. A set of rates with changing denominators need not define a CDF.
+
+We use the continuous ranked probability score (CRPS), computed exactly
+as mean |X−y| minus half the mean pairwise |X−X′|. Scores are fractions
+of depth. Smaller is better. All thresholds, including the unplotted tail,
+contribute. Every 21 sessions, use all labels ending by that close, with
+at least 24 completed windows. Both models see the same information.
+Resample paired score gaps using 12-origin circular blocks, 1,000 draws,
+seed 0. Intervals are descriptive, with no adjustment for model searching.
+
+| Origin dates | n | Full-pool fallbacks | Floored V0 | Rebased | Gap and 90% interval |
+|---|---:|---:|---:|---:|---:|
+| 1929-10-22 to 2025-10-22 | 1,197 | 39 | 0.054704 | 0.051754 | −0.002950 [−0.004843, −0.001374] |
+| 2000-01-04 to 2025-10-22 | 310 | 0 | 0.055289 | 0.054839 | −0.000449 [−0.001383, +0.000437] |
+
+**Decision.** Keep the rebased estimator experimental. Its 5.4% relative
+score improvement shrinks to 0.8% for recent origins with a gap interval
+spanning zero. The periods overlap and were previously explored. There
+is no new holdout, vintage history or evidence of trading profitability.
+Keep future-only V0 as reference. Compare subsequent matured forecasts
+before reconsidering. Do not tune the bandwidth on this comparison.
+
+Reproduce with the October 2026 CRSP vintage (26,360 rows through October
+30). The cutoff fixes the end date, while revisions to prior returns can
+still change the scores on later downloads.
+
+```sh
+python scripts/fetch_french.py
+PYTHONPATH=src python scripts/evaluate_depth.py data/raw/FF_MKT.csv --as-of 2026-10-30
+```

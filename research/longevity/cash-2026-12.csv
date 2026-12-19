@@ -1,0 +1,4 @@
+entity,reported,period_end,months,revenue,cfo,ppe,prior_revenue,prior_cfo,prior_ppe,next_test,source_url
+DHR,2026-10-21,2026-09-25,9,18770,4742,761,17730,4299,785,Separate recurring demand from AI pilot claims.,https://investors.danaher.com/2026-10-21-Danaher-Reports-Third-Quarter-2026-Results
+RGEN,2026-10-30,2026-09-30,9,607.697,104.16,14.992,540.343,91.713,15.366,Bridge BioLife contributions and dilution after close.,https://www.sec.gov/Archives/edgar/data/730272/000162828026068562/rgen-20260930.htm
+MRVI,2026-11-05,2026-09-30,9,163.13,17.672,5.33,135.877,-34.805,10.301,Compare recurring cash flow with equity compensation.,https://www.sec.gov/Archives/edgar/data/1823239/000182323926000068/mrvi-20260930.htm

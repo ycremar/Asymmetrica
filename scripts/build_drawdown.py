@@ -16,6 +16,8 @@ from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from asymmetrica.data import parse_closes  # noqa: E402
 from asymmetrica.drawdown import observations  # noqa: E402
+from asymmetrica.depth import evaluate  # noqa: E402
+from asymmetrica.evaluation import EPS, risk_sets  # noqa: E402
 from drawdown_baseline import THRESHOLDS, report  # noqa: E402
 from fetch_french import LIBRARY, download, market_index  # noqa: E402
 
@@ -51,6 +53,24 @@ def exceedance(sample, current=None, bandwidth=.05):
             for d in DEPTHS]
 
 
+def scenario(sample, current):
+    """Future-only reference frequencies. Never count a prior breach as a hit."""
+    rows = []
+    for d in THRESHOLDS:
+        if current + EPS >= d:
+            rows.append({"threshold": d, "breached": True})
+            continue
+        pool, near = risk_sets(sample, current, d)
+        hits = sum(o.forward_drawdown + EPS >= d for o in near)
+        base = (sum(o.forward_drawdown + EPS >= d for o in pool) / len(pool)
+                if len(pool) >= 24 else None)
+        matched = hits / len(near) if len(near) >= 5 and base is not None else None
+        rows.append(dict(threshold=d, breached=False, matches=len(near),
+                         hits=hits, eligible=len(pool), base=base, matched=matched,
+                         further_loss=(d-current)/(1-current)))
+    return {"drawdown": current, "rows": rows}
+
+
 def build():
     _, text = download()
     series = parse_closes({"date": str(d), "close": repr(v)}
@@ -59,6 +79,8 @@ def build():
     conditional = r["conditional"] or {}
     intervals = r["conditional_interval_90"] or {}
     sample = observations(series.closes, stride=21)
+    recent = [o for o in sample if series.rows[o.index][0].year >= 2000]
+    starts = [r["current_drawdown"], 0, .05, .10, .15, .20, .25, .30]
     return {
         "status": "unvalidated_historical_frequency",
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
@@ -72,6 +94,9 @@ def build():
         "anchor_type": r["anchor_type"],
         "current_drawdown": r["current_drawdown"],
         "conditional_sample_count": r["conditional_sample_count"],
+        "scenarios": [scenario(sample, depth) for depth in starts],
+        "scenarios_since_2000": [scenario(recent, depth) for depth in starts],
+        "crps": evaluate(series, sample),
         "distribution": {
             "edges": EDGES,
             "all": distribution(sample),
@@ -103,7 +128,9 @@ def main():
         print("drawdown:", type(exc).__name__, exc, flush=True)
         try:
             text = CACHE.read_text(encoding="utf-8")
-            json.loads(text)
+            previous = json.loads(text)
+            previous["cached"] = True
+            text = json.dumps(previous, allow_nan=False)
             print("Reusing last published drawdown frequencies")
         except (OSError, ValueError):
             TARGET.unlink(missing_ok=True)
